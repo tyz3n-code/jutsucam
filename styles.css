@@ -1,0 +1,332 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0a0a0f;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+}
+
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+#webcam {
+    display: none;
+}
+
+#canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(-1); /* Mirror the video */
+}
+
+/* UI Overlay */
+#ui-overlay {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#gesture-indicator, #clone-count {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+.label {
+    color: #888;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#current-gesture, #clone-number {
+    display: block;
+    font-size: 24px;
+    font-weight: bold;
+    color: #f0f0f0;
+    margin-top: 5px;
+}
+
+#current-gesture.active {
+    color: #00ff88;
+    text-shadow: 0 0 10px #00ff88;
+}
+
+/* Sequence Steps */
+#sequence-indicator {
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+#sequence-steps {
+    display: flex;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.step {
+    padding: 8px 16px;
+    background: #222;
+    border-radius: 4px;
+    font-size: 14px;
+    color: #666;
+    transition: all 0.3s ease;
+}
+
+.step.active {
+    background: #00ff88;
+    color: #000;
+    font-weight: bold;
+    box-shadow: 0 0 15px #00ff88;
+}
+
+.step.completed {
+    background: #4a4;
+    color: #fff;
+}
+
+/* Charge Bar */
+#charge-container {
+    width: 200px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #333;
+}
+
+#charge-bar {
+    width: 100%;
+    height: 20px;
+    background: #222;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+#charge-bar-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #00ff88, #00ffff);
+    transition: width 0.1s ease;
+    box-shadow: 0 0 10px #00ff88;
+    border-radius: 10px;
+}
+
+#charge-bar.charging #charge-bar-fill {
+    animation: charge-pulse 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes charge-pulse {
+    from { box-shadow: 0 0 10px #00ff88; }
+    to { box-shadow: 0 0 20px #00ff88, 0 0 30px #00ffff; }
+}
+
+#charge-text {
+    display: block;
+    font-size: 12px;
+    color: #888;
+    margin-top: 5px;
+    text-align: center;
+}
+
+/* Jutsu Text */
+#jutsu-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 48px;
+    font-weight: bold;
+    font-family: 'Bangers', cursive;
+    color: #ff6600;
+    text-shadow:
+        0 0 10px #ff6600,
+        0 0 20px #ff3300,
+        0 0 40px #ff0000,
+        2px 2px 0 #000;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    text-align: center;
+    letter-spacing: 4px;
+}
+
+#jutsu-text.visible {
+    opacity: 1;
+    animation: jutsu-flash 0.5s ease-out;
+}
+
+@keyframes jutsu-flash {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Instructions */
+#instructions {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    padding: 15px 20px;
+    border-radius: 8px;
+    border: 1px solid #333;
+    max-width: 350px;
+    z-index: 10;
+}
+
+#instructions h2 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #00ff88;
+}
+
+#instructions ol {
+    padding-left: 20px;
+    margin-bottom: 10px;
+}
+
+#instructions li {
+    margin: 5px 0;
+    font-size: 13px;
+    color: #ccc;
+}
+
+#instructions p {
+    font-size: 12px;
+    color: #888;
+    font-style: italic;
+}
+
+/* Reset Button */
+#reset-btn {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    padding: 12px 24px;
+    background: #ff4444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    transition: all 0.3s ease;
+}
+
+#reset-btn:hover {
+    background: #ff6666;
+    transform: scale(1.05);
+}
+
+/* Loading Screen */
+#loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #0a0a0f;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+#loading.hidden {
+    display: none;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #333;
+    border-top-color: #00ff88;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+#loading p {
+    margin-top: 20px;
+    font-size: 18px;
+    color: #888;
+}
+
+#loading .hint {
+    font-size: 14px;
+    color: #555;
+    margin-top: 10px;
+}
+
+/* Hidden utility */
+.hidden {
+    display: none !important;
+}
+
+/* Screen Flash Effect */
+.screen-flash {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: white;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.screen-flash.active {
+    animation: flash 0.3s ease-out;
+}
+
+@keyframes flash {
+    0% { opacity: 0.8; }
+    100% { opacity: 0; }
+}
+
+/* Smoke particle container */
+#smoke-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.smoke-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(200,200,200,0.4) 50%, transparent 70%);
+    pointer-events: none;
+}

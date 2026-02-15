@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(for:*)",
+      "Bash(do echo:*)",
+      "Bash(echo:*)",
+      "Bash(done)"
+    ]
+  }
+}
